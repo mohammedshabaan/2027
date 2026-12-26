@@ -273,6 +273,8 @@
       width: 900px;
       max-width: 100%;
       aspect-ratio: 900 / 1020;
+      min-height: 1020px;
+      height: auto;
       background:
         radial-gradient(circle at 50% 42%, #133980 0%, #091d4a 52%, #040d24 100%);
       border-radius: 6px;
@@ -284,6 +286,12 @@
       flex-direction: column;
       justify-content: space-between;
       user-select: none;
+    }
+
+    @media (max-width: 900px) {
+      .poster {
+        min-height: 0;
+      }
     }
 
     /* Fireworks & Sparkles Canvas */
@@ -522,6 +530,11 @@
       background-clip: text;
       color: transparent;
       filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
+      color: #ff8c32;
+      text-shadow:
+        0 2px 0 rgba(70, 18, 0, 0.9),
+        0 4px 12px rgba(0, 0, 0, 0.85),
+        0 0 18px rgba(255, 118, 38, 0.35);
       line-height: 1.3;
     }
 
@@ -533,6 +546,11 @@
       background-clip: text;
       color: transparent;
       filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
+      color: #ff8c32;
+      text-shadow:
+        0 2px 0 rgba(70, 18, 0, 0.9),
+        0 4px 12px rgba(0, 0, 0, 0.85),
+        0 0 18px rgba(255, 118, 38, 0.35);
       line-height: 1.3;
     }
 
@@ -659,6 +677,13 @@
       filter:
         drop-shadow(0 4px 0 #5b3200)
         drop-shadow(0 10px 22px rgba(0, 0, 0, 0.8));
+      color: #f9d86c;
+      text-shadow:
+        0 2px 0 #d48d14,
+        0 4px 0 #9d5e03,
+        0 6px 0 #5b3200,
+        0 10px 22px rgba(0, 0, 0, 0.85),
+        0 0 28px rgba(249, 216, 108, 0.35);
       direction: ltr;
     }
 
@@ -1515,6 +1540,43 @@
             scale: 2,
             useCORS: true,
             backgroundColor: '#040d24'
+            backgroundColor: '#040d24',
+            onclone: (clonedDoc) => {
+              const clonedPoster = clonedDoc.getElementById('poster-card');
+              if (clonedPoster) {
+                clonedPoster.style.width = '900px';
+                clonedPoster.style.maxWidth = '900px';
+                clonedPoster.style.minHeight = '1020px';
+                clonedPoster.style.height = 'auto';
+              }
+
+              // Render the portrait onto a square canvas so object-fit: cover & transforms are pixel-accurate
+              if (state.photoData && personPhoto.naturalWidth && personPhoto.naturalHeight) {
+                const clonedInner = clonedDoc.querySelector('.portrait-inner');
+                const clonedImg = clonedDoc.getElementById('person-photo');
+                if (clonedInner && clonedImg) {
+                  const size = 600;
+                  const c = clonedDoc.createElement('canvas');
+                  c.width = size;
+                  c.height = size;
+                  c.style.width = '100%';
+                  c.style.height = '100%';
+                  c.style.display = 'block';
+                  const ctx = c.getContext('2d');
+
+                  const iw = personPhoto.naturalWidth;
+                  const ih = personPhoto.naturalHeight;
+                  const coverScale = Math.max(size / iw, size / ih);
+                  const drawW = iw * coverScale * state.zoom;
+                  const drawH = ih * coverScale * state.zoom;
+                  const offsetX = (size - drawW) / 2 + (state.posX / 100) * size;
+                  const offsetY = (size - drawH) / 2 + (state.posY / 100) * size;
+
+                  ctx.drawImage(personPhoto, offsetX, offsetY, drawW, drawH);
+                  clonedImg.replaceWith(c);
+                }
+              }
+            }
           });
           const link = document.createElement('a');
           const safeName = (state.name || '2027').replace(/[\\/:*?"<>|]/g, '-').trim();
