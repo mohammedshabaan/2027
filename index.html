@@ -236,12 +236,21 @@
       padding: 8px 12px;
     }
 
-    .floating-edit-btn {
+    .floating-actions {
       display: none;
       position: fixed;
       bottom: 20px;
       left: 20px;
       z-index: 100;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    body.preview-mode .floating-actions {
+      display: flex;
+    }
+
+    .floating-edit-btn {
       padding: 10px 18px;
       border-radius: 999px;
       border: 1px solid var(--gold-2);
@@ -254,10 +263,17 @@
       box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
     }
 
-    body.preview-mode .floating-edit-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .floating-download-btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2) 45%, var(--gold-3));
+      color: #2b1800;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
     }
 
     /* ================= POSTER CARD ================= */
@@ -966,7 +982,7 @@
       }
 
       .editor-panel,
-      .floating-edit-btn {
+      .floating-actions {
         display: none !important;
       }
 
@@ -980,9 +996,14 @@
   </style>
 </head>
 <body>
-  <button type="button" class="floating-edit-btn" id="exit-preview-btn">
-    ✏️ تعديل التهنئة
-  </button>
+  <div class="floating-actions">
+    <button type="button" class="floating-download-btn" id="floating-download-btn">
+      ⬇️ تحميل الصورة
+    </button>
+    <button type="button" class="floating-edit-btn" id="exit-preview-btn">
+      ✏️ تعديل التهنئة
+    </button>
+  </div>
 
   <main class="workspace">
     <!-- Customization Controls -->
@@ -1299,6 +1320,7 @@
       const displayLead = document.getElementById('display-lead');
 
       const downloadBtn = document.getElementById('download-btn');
+      const floatingDownloadBtn = document.getElementById('floating-download-btn');
       const previewBtn = document.getElementById('preview-btn');
       const exitPreviewBtn = document.getElementById('exit-preview-btn');
       const printBtn = document.getElementById('print-btn');
@@ -1524,14 +1546,14 @@
         applyStateToUI();
       });
 
-      downloadBtn.addEventListener('click', async () => {
+      async function exportPosterImage(triggerBtn) {
         if (typeof window.html2canvas !== 'function') {
           alert('تعذر تحميل أداة تصدير الصورة (ربما لا يوجد اتصال بالإنترنت). يمكنك استخدام زر "طباعة / حفظ PDF" لحفظ التصميم.');
           return;
         }
-        downloadBtn.disabled = true;
-        const originalText = downloadBtn.textContent;
-        downloadBtn.textContent = '⏳ جاري تجهيز الصورة...';
+        triggerBtn.disabled = true;
+        const originalText = triggerBtn.textContent;
+        triggerBtn.textContent = '⏳ جاري تجهيز الصورة...';
         try {
           const canvas = await window.html2canvas(posterCard, {
             scale: 1.5,
@@ -1577,19 +1599,41 @@
               }
             }
           });
-          const link = document.createElement('a');
+
           const safeName = (state.name || '2027').replace(/[\\/:*?"<>|]/g, '-').trim();
-          link.download = `تهنئة-2027-${safeName}.png`;
-          link.href = canvas.toDataURL('image/png');
+          const fileName = `تهنئة-2027-${safeName}.png`;
+
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+          if (!blob) throw new Error('Blob generation failed');
+
+          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+          if (isIOS && navigator.canShare) {
+            const file = new File([blob], fileName, { type: 'image/png' });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: fileName });
+              return;
+            }
+          }
+
+          const blobUrl = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = blobUrl;
+          link.download = fileName;
+          document.body.appendChild(link);
           link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
         } catch (err) {
           console.error(err);
           alert('حدث خطأ أثناء تصدير الصورة. جرب استخدام "طباعة / حفظ PDF".');
         } finally {
-          downloadBtn.disabled = false;
-          downloadBtn.textContent = originalText;
+          triggerBtn.disabled = false;
+          triggerBtn.textContent = originalText;
         }
-      });
+      }
+
+      downloadBtn.addEventListener('click', () => exportPosterImage(downloadBtn));
+      floatingDownloadBtn.addEventListener('click', () => exportPosterImage(floatingDownloadBtn));
 
       // Draw crisp golden fireworks & sparkles on the poster canvas
       function drawFireworksBackdrop() {
