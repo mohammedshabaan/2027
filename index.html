@@ -1558,7 +1558,6 @@
           const canvas = await window.html2canvas(posterCard, {
             scale: 1.5,
             width: 720,
-            height: 900,
             windowWidth: 1200,
             useCORS: true,
             backgroundColor: '#040d24',
@@ -1567,8 +1566,8 @@
               if (clonedPoster) {
                 clonedPoster.style.width = '720px';
                 clonedPoster.style.maxWidth = '720px';
-                clonedPoster.style.height = '900px';
                 clonedPoster.style.minHeight = '900px';
+                clonedPoster.style.height = 'auto';
               }
 
               // Render the portrait onto a square canvas so object-fit: cover & transforms are pixel-accurate
