@@ -451,7 +451,7 @@
       position: absolute;
       top: -12px;
       width: clamp(50px, 8vw, 84px);
-      height: auto;
+      height: clamp(50px, 8vw, 84px);
       pointer-events: none;
       filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
     }
@@ -713,6 +713,7 @@
       position: absolute;
       bottom: 66px;
       width: clamp(64px, 11vw, 115px);
+      height: clamp(74px, 12.8vw, 134px);
       pointer-events: none;
       z-index: 4;
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
@@ -762,12 +763,14 @@
       font-size: clamp(0.75rem, 1.45vw, 1.05rem);
       font-weight: 800;
       color: #ffffff;
+      white-space: nowrap;
     }
 
     .credit-lines .person {
       font-size: clamp(0.78rem, 1.55vw, 1.12rem);
       font-weight: 800;
       color: #e9f0ff;
+      white-space: nowrap;
     }
 
     .footer-center-wrap {
@@ -1124,9 +1127,16 @@
 
             <!-- Left Balloons -->
             <svg class="balloons-cluster left" viewBox="0 0 90 90" aria-hidden="true">
-              <ellipse cx="45" cy="30" rx="16" ry="20" fill="url(#balGold)"/>
-              <ellipse cx="24" cy="44" rx="14" ry="18" fill="url(#balGold)"/>
-              <ellipse cx="64" cy="46" rx="14" ry="18" fill="url(#balGold)"/>
+              <defs>
+                <radialGradient id="balGold2" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#fffce0"/>
+                  <stop offset="45%" stop-color="#f5c644"/>
+                  <stop offset="100%" stop-color="#9e6205"/>
+                </radialGradient>
+              </defs>
+              <ellipse cx="45" cy="30" rx="16" ry="20" fill="url(#balGold2)"/>
+              <ellipse cx="24" cy="44" rx="14" ry="18" fill="url(#balGold2)"/>
+              <ellipse cx="64" cy="46" rx="14" ry="18" fill="url(#balGold2)"/>
               <path d="M45 50 Q42 68 48 84 M24 62 Q30 74 44 84 M64 64 Q56 76 48 84" stroke="#f7d060" stroke-width="1.5" fill="none"/>
             </svg>
           </div>
@@ -1525,6 +1535,9 @@
         try {
           const canvas = await window.html2canvas(posterCard, {
             scale: 1.5,
+            width: 720,
+            height: 900,
+            windowWidth: 1200,
             useCORS: true,
             backgroundColor: '#040d24',
             onclone: (clonedDoc) => {
@@ -1532,8 +1545,8 @@
               if (clonedPoster) {
                 clonedPoster.style.width = '720px';
                 clonedPoster.style.maxWidth = '720px';
+                clonedPoster.style.height = '900px';
                 clonedPoster.style.minHeight = '900px';
-                clonedPoster.style.height = 'auto';
               }
 
               // Render the portrait onto a square canvas so object-fit: cover & transforms are pixel-accurate
