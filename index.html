@@ -270,9 +270,9 @@
 
     .poster {
       position: relative;
-      width: 900px;
+      width: 720px;
       max-width: 100%;
-      min-height: 1020px;
+      min-height: 900px;
       height: auto;
       background:
         radial-gradient(circle at 50% 42%, #133980 0%, #091d4a 52%, #040d24 100%);
@@ -1524,15 +1524,15 @@
         downloadBtn.textContent = '⏳ جاري تجهيز الصورة...';
         try {
           const canvas = await window.html2canvas(posterCard, {
-            scale: 2,
+            scale: 1.5,
             useCORS: true,
             backgroundColor: '#040d24',
             onclone: (clonedDoc) => {
               const clonedPoster = clonedDoc.getElementById('poster-card');
               if (clonedPoster) {
-                clonedPoster.style.width = '900px';
-                clonedPoster.style.maxWidth = '900px';
-                clonedPoster.style.minHeight = '1020px';
+                clonedPoster.style.width = '720px';
+                clonedPoster.style.maxWidth = '720px';
+                clonedPoster.style.minHeight = '900px';
                 clonedPoster.style.height = 'auto';
               }
 
