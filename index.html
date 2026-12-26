@@ -272,7 +272,6 @@
       position: relative;
       width: 900px;
       max-width: 100%;
-      aspect-ratio: 900 / 1020;
       min-height: 1020px;
       height: auto;
       background:
@@ -525,11 +524,6 @@
     .honoree-name {
       font-size: clamp(1.15rem, 2.75vw, 2.05rem);
       font-weight: 900;
-      background: linear-gradient(180deg, #ffb454 0%, #ff7626 55%, #ff4e26 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
       color: #ff8c32;
       text-shadow:
         0 2px 0 rgba(70, 18, 0, 0.9),
@@ -541,11 +535,6 @@
     .honoree-title {
       font-size: clamp(1.05rem, 2.4vw, 1.8rem);
       font-weight: 900;
-      background: linear-gradient(180deg, #ffb454 0%, #ff7626 55%, #ff4e26 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
       color: #ff8c32;
       text-shadow:
         0 2px 0 rgba(70, 18, 0, 0.9),
@@ -670,13 +659,6 @@
       font-weight: 900;
       line-height: 0.95;
       letter-spacing: 4px;
-      background: linear-gradient(180deg, #fffbe0 0%, #f9d86c 30%, #d48d14 60%, #ffe682 85%, #9d5e03 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter:
-        drop-shadow(0 4px 0 #5b3200)
-        drop-shadow(0 10px 22px rgba(0, 0, 0, 0.8));
       color: #f9d86c;
       text-shadow:
         0 2px 0 #d48d14,
@@ -1033,7 +1015,7 @@
 
       <div class="control-group">
         <label for="name-input">الاسم / اللقب (السطر الأول)</label>
-        <input type="text" id="name-input" value="ا" placeholder="مثال: أ/ محمد أحمد">
+        <input type="text" id="name-input" value="" placeholder="مثال: أ/ محمد أحمد">
       </div>
 
       <div class="control-group">
@@ -1158,7 +1140,7 @@
         <section class="hero-section">
           <div class="greeting-text-box">
             <p class="greeting-lead" id="display-lead">يتقدم اتحاد شباب الأقصر<br>بقيادة م/ إسلام الدهرين<br>بخالص التهاني إلى :</p>
-            <div class="honoree-block">
+            <div class="honoree-block" id="honoree-block">
               <p class="honoree-name" id="display-name"></p>
               <p class="honoree-title" id="display-title"></p>
             </div>
@@ -1280,7 +1262,7 @@
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" crossorigin="anonymous"></script>
   <script>
     (() => {
-      const STORAGE_KEY = 'luxor_newyear_2027_greeting_v1';
+      const STORAGE_KEY = 'luxor_newyear_2027_greeting_v2';
       const DEFAULTS = {
         name: '',
         title: '',
@@ -1344,8 +1326,13 @@
         posYRange.value = state.posY;
 
         displayName.textContent = state.name;
+        displayName.style.display = state.name.trim() ? 'block' : 'none';
         displayTitle.textContent = state.title;
         displayTitle.style.display = state.title.trim() ? 'block' : 'none';
+        const honoreeBlock = document.getElementById('honoree-block');
+        if (honoreeBlock) {
+          honoreeBlock.style.display = (state.name.trim() || state.title.trim()) ? 'flex' : 'none';
+        }
 
         displayLead.innerHTML = '';
         const lines = state.lead.split('\n');
@@ -1539,7 +1526,6 @@
           const canvas = await window.html2canvas(posterCard, {
             scale: 2,
             useCORS: true,
-            backgroundColor: '#040d24'
             backgroundColor: '#040d24',
             onclone: (clonedDoc) => {
               const clonedPoster = clonedDoc.getElementById('poster-card');
